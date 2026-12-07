@@ -6,7 +6,8 @@ import { monthEn, moneyTxt, pctTxt, todayKst } from "@/lib/autopost/types";
 import { estimatesEn, GRADE_EN, GROUP_ORDER, groupOf, scorecard, seriesEn, nameOf } from "@/lib/en";
 import { companies } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: "Investing Idea — AI & chip supply chains, tracked with customs data" },

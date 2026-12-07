@@ -7,7 +7,8 @@ import { PageHead } from "@/components/ui";
 import ref2018 from "@/lib/cycle2018.json";
 import { earningsDates, financials, latestEstimates, observations, stockIndex, type Fin, type Obs, type RevEstimate } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "메모리 가격·주가", description: "DRAM·NAND·HDD 출하 단가(세관 신고 금액 ÷ 수량)와 마이크론·샌디스크·시게이트 주가를 기간 고점 = 100으로 비교, 2018년 사이클과 겹쳐 보기" };
 
 // 메모리 종류 → 단가를 볼 무역 흐름(첫 번째가 대표) + 대표 종목

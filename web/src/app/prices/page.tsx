@@ -12,7 +12,8 @@ import { PageHead, SectionHead } from "@/components/ui";
 import type { Metadata } from "next";
 
 // 게시 직후 바로 보이도록 요청마다 렌더 (ISR 캐시가 게시 후에도 이전 데이터로 남던 문제). DB가 작아 부담 없음
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "업황 지표", description: "AI 수요(GPU 렌탈가·토큰 가격·AI 랩 매출)·반도체 투자·전력 인프라·보안 업황과 공급망 가격지수" };
 
 const GPU_COLORS: Record<string, string> = {
