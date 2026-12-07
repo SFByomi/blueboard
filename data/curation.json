@@ -2069,6 +2069,138 @@
    "partner": "베트남",
    "spec": "{\"dataset\": \"imports/hs\", \"hs\": \"0106110000\", \"filters\": {\"CTY_CODE\": \"5520\"}}",
    "label_en": "US live primate imports from Vietnam"
+  },
+  {
+   "id": "tw_exp_all_adp",
+   "label": "대만 컴퓨터·서버 수출 (전체)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "컴퓨터·서버(품목군)",
+   "partner": "전세계",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"export\", \"product\": \"1200\", \"country\": \"0\"}",
+   "label_en": "Taiwan exports of computers and servers (all destinations)"
+  },
+  {
+   "id": "tw_exp_us_adp",
+   "label": "대만 컴퓨터·서버 미국향 수출",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "컴퓨터·서버(품목군)",
+   "partner": "미국",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"export\", \"product\": \"1200\", \"country\": \"50431\"}",
+   "label_en": "Taiwan exports of computers and servers to the US"
+  },
+  {
+   "id": "tw_exp_all_server",
+   "label": "대만 서버류 수출 (HS 8471.50)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "8471.50",
+   "partner": "전세계",
+   "spec": "{\"table\": \"hs6\", \"flow\": \"export\", \"hs\": \"847150\"}",
+   "label_en": "Taiwan exports of server units (HS 8471.50)"
+  },
+  {
+   "id": "tw_exp_us_switch",
+   "label": "대만 스위치·라우터 미국향 수출",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "스위치·라우터(품목군)",
+   "partner": "미국",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"export\", \"product\": \"1600\", \"country\": \"50431\"}",
+   "label_en": "Taiwan exports of switches and routers to the US"
+  },
+  {
+   "id": "tw_exp_all_ic",
+   "label": "대만 집적회로 수출 (전체)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "집적회로(품목군)",
+   "partner": "전세계",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"export\", \"product\": \"100\", \"country\": \"0\"}",
+   "label_en": "Taiwan exports of integrated circuits (all destinations)"
+  },
+  {
+   "id": "tw_exp_all_dram",
+   "label": "대만 DRAM 수출 (전체)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "DRAM(품목군)",
+   "partner": "전세계",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"export\", \"product\": \"10010\", \"country\": \"0\"}",
+   "label_en": "Taiwan DRAM exports (all destinations)"
+  },
+  {
+   "id": "tw_imp_all_mem",
+   "label": "대만 메모리 수입 (전체)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수입",
+   "region": "전국",
+   "hs": "메모리(품목군)",
+   "partner": "전세계",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"import\", \"product\": \"10010\", \"country\": \"0\"}",
+   "label_en": "Taiwan memory imports (all origins)"
+  },
+  {
+   "id": "tw_imp_kr_mem",
+   "label": "대만 한국산 메모리 수입",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수입",
+   "region": "전국",
+   "hs": "메모리(품목군)",
+   "partner": "한국",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"import\", \"product\": \"10010\", \"country\": \"10026\"}",
+   "label_en": "Taiwan memory imports from Korea"
+  },
+  {
+   "id": "tw_imp_all_semi",
+   "label": "대만 반도체 장비 수입 (전체)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수입",
+   "region": "전국",
+   "hs": "반도체 장비(품목군)",
+   "partner": "전세계",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"import\", \"product\": \"2900\", \"country\": \"0\"}",
+   "label_en": "Taiwan semiconductor equipment imports (all origins)"
+  },
+  {
+   "id": "tw_imp_nl_semi",
+   "label": "대만 네덜란드산 반도체 장비 수입",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수입",
+   "region": "전국",
+   "hs": "반도체 장비(품목군)",
+   "partner": "네덜란드",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"import\", \"product\": \"2900\", \"country\": \"30244\"}",
+   "label_en": "Taiwan semiconductor equipment imports from the Netherlands"
+  },
+  {
+   "id": "tw_exp_all_mlcc",
+   "label": "대만 콘덴서·저항기 수출 (전체)",
+   "source": "twmof",
+   "reporter": "🇹🇼 대만",
+   "flow": "수출",
+   "region": "전국",
+   "hs": "콘덴서·저항기(품목군)",
+   "partner": "전세계",
+   "spec": "{\"table\": \"ctyprod\", \"flow\": \"export\", \"product\": \"20040\", \"country\": \"0\"}",
+   "label_en": "Taiwan exports of capacitors and resistors (all destinations)"
   }
  ],
  "mappings": [
@@ -3591,6 +3723,146 @@
    "caveat": "업계 전체 수입(다른 CRO·연구기관 포함)이고 전세기 단위로 들어와 달마다 크게 출렁임. 회사 전체 매출에는 원숭이와 무관한 사업(실험동물 판매·제조 지원)도 섞여 있음. 표본이 짧아 우연일 수 있음 — 합산 제외.",
    "include_in_total": 0,
    "sort": 10
+  },
+  {
+   "ticker": "NVDA",
+   "series_id": "tw_exp_all_adp",
+   "role": "최종수요",
+   "confidence": "중간",
+   "rationale": "엔비디아 GPU를 넣은 AI 서버를 대만 조립사(폭스콘·콴타·위스트론)가 만들어 내보내는 물량 — 대만 컴퓨터·서버 수출 전체. 매출 전년비 상관 0.80(A, 표본 20분기).",
+   "caveat": "엔비디아 칩이 아닌 서버·PC도 섞인 업계 합산. 최근 8분기 상관은 −0.28로 약해짐(둘 다 급증 구간이라 증가율 순서가 어긋남). 합산 제외.",
+   "include_in_total": 0,
+   "sort": 50
+  },
+  {
+   "ticker": "NVDA",
+   "series_id": "tw_exp_us_adp",
+   "role": "최종수요",
+   "confidence": "중간",
+   "rationale": "대만 컴퓨터·서버의 미국향 수출(전체의 약 65%) — 미국 데이터센터로 들어가는 AI 서버. 전년비 상관 0.66(B).",
+   "caveat": "업계 합산, 최근 8분기 −0.34. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 60
+  },
+  {
+   "ticker": "SMCI",
+   "series_id": "tw_exp_all_server",
+   "role": "최종수요",
+   "confidence": "중간",
+   "rationale": "대만 서버류(HS 8471.50) 수출 전체 — 경쟁 조립사(콴타·위윈)와 슈퍼마이크로 대만 공장 물량이 함께 잡힘. 전년비 상관 무역 2분기 선행 0.60(B), 최근 8분기 0.62.",
+   "caveat": "업계 합산이라 점유율 변화는 못 봄. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 45
+  },
+  {
+   "ticker": "DELL",
+   "series_id": "tw_exp_all_server",
+   "role": "최종수요",
+   "confidence": "낮음",
+   "rationale": "대만 서버류(HS 8471.50) 수출 전체 — 델 AI 서버를 만드는 대만 조립사 물량 포함. 전년비 상관 무역 2분기 선행 0.53(B).",
+   "caveat": "델 매출의 절반은 PC라 서버 흐름만으로는 약함. 업계 합산, 합산 제외.",
+   "include_in_total": 0,
+   "sort": 46
+  },
+  {
+   "ticker": "HPE",
+   "series_id": "tw_exp_all_server",
+   "role": "최종수요",
+   "confidence": "낮음",
+   "rationale": "대만 서버류(HS 8471.50) 수출 전체. 전년비 상관 무역 2분기 선행 0.59(B), 최근 8분기 0.74.",
+   "caveat": "업계 합산, 같은 분기 상관은 0.17로 낮음. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 50
+  },
+  {
+   "ticker": "ANET",
+   "series_id": "tw_exp_us_switch",
+   "role": "최종수요",
+   "confidence": "중간",
+   "rationale": "대만 스위치·라우터의 미국향 수출(액톤 등 데이터센터 스위치 조립사) — 미국 데이터센터 네트워크 장비 수요. 전년비 상관 0.51, 무역 2분기 선행 0.63(B), 최근 8분기 0.81.",
+   "caveat": "아리스타 제품이 아니라 경쟁 화이트박스·업계 합산. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 30
+  },
+  {
+   "ticker": "MRVL",
+   "series_id": "tw_exp_all_ic",
+   "role": "최종수요",
+   "confidence": "낮음",
+   "rationale": "대만 집적회로 수출 전체(TSMC 등 파운드리 출하) — 마벨 칩도 TSMC 생산. 전년비 상관 0.81(A).",
+   "caveat": "대만 반도체 전체라 마벨 비중은 작음 — 같은 AI 사이클을 탄다는 뜻. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 30
+  },
+  {
+   "ticker": "MU",
+   "series_id": "tw_exp_all_dram",
+   "role": "생산출하",
+   "confidence": "중간",
+   "rationale": "대만 DRAM 수출 전체 — 마이크론의 최대 DRAM 생산거점(타이중·타오위안)에 난야·윈본드가 더해진 값. 전년비 상관 0.66(B), 최근 8분기 0.63.",
+   "caveat": "난야·윈본드 물량 포함, 금액만 있어 단가는 못 봄. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 70
+  },
+  {
+   "ticker": "MU",
+   "series_id": "tw_imp_all_mem",
+   "role": "최종수요",
+   "confidence": "중간",
+   "rationale": "대만 메모리 수입 전체 — TSMC 패키징(CoWoS)에 들어가는 HBM과 AI 서버용 메모리 수요. 전년비 상관 0.80(A).",
+   "caveat": "메모리 3사 합산 수요. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 80
+  },
+  {
+   "ticker": "000660.KS",
+   "series_id": "tw_imp_all_mem",
+   "role": "최종수요",
+   "confidence": "중간",
+   "rationale": "대만 메모리 수입 전체 — TSMC 패키징에 들어가는 HBM(SK하이닉스 비중 최대)과 서버용 메모리. 전년비 상관 0.84(A), 최근 8분기 0.77.",
+   "caveat": "3사 합산 수요. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 60
+  },
+  {
+   "ticker": "000660.KS",
+   "series_id": "tw_imp_kr_mem",
+   "role": "회사출하",
+   "confidence": "낮음",
+   "rationale": "대만의 한국산 메모리 수입 — SK하이닉스·삼성 HBM·DRAM의 대만행. 전년비 상관 0.46(C).",
+   "caveat": "삼성 물량과 섞이고 최근 8분기 −0.29 — 방향 참고용. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 70
+  },
+  {
+   "ticker": "ASML",
+   "series_id": "tw_imp_nl_semi",
+   "role": "회사출하",
+   "confidence": "낮음",
+   "rationale": "대만의 네덜란드산 반도체 장비 수입 — TSMC가 받는 ASML 노광장비. 전년비 상관 0.30(C).",
+   "caveat": "장비 몇 대로 월 금액이 크게 출렁이고 ASML은 인도가 아니라 설치 완료 때 매출 인식. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 60
+  },
+  {
+   "ticker": "ASML",
+   "series_id": "tw_imp_all_semi",
+   "role": "최종수요",
+   "confidence": "낮음",
+   "rationale": "대만 반도체 장비 수입 전체 — TSMC 설비투자 속도. 전년비 상관 0.31(C).",
+   "caveat": "전 장비사 합산. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 70
+  },
+  {
+   "ticker": "009150.KS",
+   "series_id": "tw_exp_all_mlcc",
+   "role": "가격벤치마크",
+   "confidence": "낮음",
+   "rationale": "대만 콘덴서·저항기 수출(야교·월신 등 경쟁사) — MLCC 업황 비교. 전년비 상관 무역 2분기 선행 0.89(표본 9분기).",
+   "caveat": "저항기 포함·표본 짧음. 합산 제외.",
+   "include_in_total": 0,
+   "sort": 40
   }
  ],
  "hs_tags": [

@@ -54,7 +54,7 @@ export default function About() {
 
       <Sec ko="데이터 출처" en="Sources">
         <ul className="list-disc space-y-1 pl-5">
-          <li>미국 Census Bureau 수출입(국가·주 단위), 일본 재무성 무역통계(e-Stat, 엔→달러), 한국 관세청(시군구 단위)</li>
+          <li>미국 Census Bureau 수출입(국가·주 단위), 일본 재무성 무역통계(e-Stat, 엔→달러), 한국 관세청(시군구 단위), 대만 재정부 무역통계(품목군×나라, HS 6자리 합계 — 금액만)</li>
           <li>매출: SEC EDGAR(미국 10-Q·10-K, 외국 기업은 6-K 실적 보도자료), DART(한국, 부문 매출 XBRL) · 회사 가이던스: 실적 발표 보도자료(8-K 첨부 99.1·6-K) · 실적 발표일: Yahoo Finance</li>
           <li>EU Eurostat Comext(네덜란드 노광장비 등), 미국 Census 건설투자, EIA 발전소 계획·전력 판매, 메모리 3사 설비투자(DART·SEC 현금흐름표)</li>
           <li>가격: BLS 생산자물가·수출입 가격지수, Vast.ai GPU 매물, OpenRouter 토큰 가격, Nebius 스팟가 · 거시: FRED(물가·연준·국채) · 회사채 시장: FINRA</li>
