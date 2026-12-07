@@ -108,7 +108,7 @@ export default async function Admin() {
           <form action={saveSeries} className="mt-3 grid gap-2 md:grid-cols-4">
             <input name="id" required placeholder="ID (영문, 예: us_imp_tw_dram)" className="input" />
             <input name="label" required placeholder="설명" className="input md:col-span-2" />
-            <select name="source" className="input"><option value="census">census (미국)</option><option value="estat">estat (일본)</option><option value="kcs">kcs (한국)</option></select>
+            <select name="source" className="input"><option value="census">census (미국)</option><option value="estat">estat (일본)</option><option value="kcs">kcs (한국)</option><option value="twmof">twmof (대만)</option></select>
             <input name="reporter" placeholder="보고국 (🇺🇸 미국)" className="input" />
             <input name="flow" placeholder="수출/수입" className="input" />
             <input name="region" placeholder="지역/세관" className="input" />
@@ -118,7 +118,8 @@ export default async function Admin() {
             <div className="text-xs leading-relaxed text-muted md:col-span-4">
               census: {`{"dataset": "imports/hs" | "exports/hs" | "exports/statehs", "hs": "HS10 또는 HS6" | [목록 합산], "filters": {"CTY_CODE": "5830", "DISTRICT": "28", "STATE": "CA"}}`} · 국가코드 대만 5830, 일본 5880, 한국 5800, 중국 5700, 말레이시아 5570, 태국 5490, 멕시코 2010, 전체 &quot;-&quot;<br />
               estat: {`{"flow": "export", "hs9": ["854232100"], "offices": ["関西空港", "成田"], "country": "50113"}`} · 세관 関西空港·成田·大阪·呉·中部空港·福岡空港 · 상대국 대만 50106, 중국 50105, 말레이시아 50113, 미국 50304<br />
-              kcs: {`{"api": "sigungu", "hs": "853224", "flow": "export", "sido": "41", "sgg": "경기도 수원시"}`} (시군구, HS6) · {`{"api": "item", "hs": "8542321010"}`} (전국 품목) · {`{"api": "item_cty", "hs": "741021", "cnty": "TW"}`} (품목×국가) · 시도코드 서울 11, 부산 26, 인천 28, 경기 41, 충북 43, 충남 44, 경북 47, 경남 48
+              kcs: {`{"api": "sigungu", "hs": "853224", "flow": "export", "sido": "41", "sgg": "경기도 수원시"}`} (시군구, HS6) · {`{"api": "item", "hs": "8542321010"}`} (전국 품목) · {`{"api": "item_cty", "hs": "741021", "cnty": "TW"}`} (품목×국가) · 시도코드 서울 11, 부산 26, 인천 28, 경기 41, 충북 43, 충남 44, 경북 47, 경남 48<br />
+              twmof: {`{"table": "ctyprod", "flow": "export", "product": "1200", "country": "50431"}`} (품목군×나라 — 수출 품목군 컴퓨터 1200·컴퓨터 부품 1300·스위치 1600·집적회로 100·DRAM 10010, 나라 전체 0·미국 50431·한국 10026·중국 10090·멕시코 60581) · {`{"table": "hs6", "flow": "export", "hs": "847150"}`} (HS6 전 세계 합계)
             </div>
             <button className="btn md:col-span-4">저장</button>
           </form>

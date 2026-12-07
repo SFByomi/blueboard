@@ -8,11 +8,11 @@ import { type Candidate, type Flag, monthEn, pctTxt } from "./types";
 
 export const SOURCE_EN: Record<string, string> = {
   census: "US Census Bureau", estat: "Japan MOF trade stats (e-Stat)", kcs: "Korea Customs Service",
-  comext: "Eurostat Comext", c30: "US Census Bureau (construction spending)", eia_planned: "US EIA", eia_retail: "US EIA",
+  comext: "Eurostat Comext", twmof: "Taiwan Ministry of Finance trade statistics", c30: "US Census Bureau (construction spending)", eia_planned: "US EIA", eia_retail: "US EIA",
   tsla_pd: "Tesla production & deliveries reports", capex: "company capex disclosures", ransomware: "public ransomware leak-site counts",
 };
 /** 통관(무역) 데이터 소스 — 이것만으로 만든 추정이어야 '통관 데이터 모델'이라고 부른다 */
-export const TRADE_SOURCES = new Set(["census", "estat", "kcs", "comext"]);
+export const TRADE_SOURCES = new Set(["census", "estat", "kcs", "comext", "twmof"]);
 const EXTREME = 2; // |YoY| > 200% — 사이트에서 * (format.baseEffect)
 const STALE_MONTHS = 3; // 오늘(한국) 기준 이보다 오래된 기준월
 const SOLID = 8; // etl/scores.SOLID_YOY — 비교 가능한 분기가 이보다 적으면 우연일 수 있음

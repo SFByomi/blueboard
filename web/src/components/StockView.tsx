@@ -156,7 +156,7 @@ export function StockView({ flows, months, quarters, currency, initial = 0 }: { 
                         <span className="min-w-0 text-sm font-bold leading-snug">{x.label}</span>
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] ${ROLE_STYLE[x.role] ?? "bg-panel text-muted"}`}>{x.role}</span>
                       </div>
-                      <div className="mt-1 truncate text-xs text-muted">{x.reporter} {x.flow} · {x.region} · HS <span className="font-mono">{x.hs}</span>{x.partner ? ` · ${x.partner}` : ""}</div>
+                      <div className="mt-1 truncate text-xs text-muted">{x.reporter} {x.flow} · {x.region} · {/^\d/.test(x.hs ?? "") ? <>HS <span className="font-mono">{x.hs}</span></> : x.hs}{x.partner ? ` · ${x.partner}` : ""}</div>
                       <div className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
                         <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted" title={gradeWhy(x)}>
                           연관도 <GradeBadge grade={x.grade} />

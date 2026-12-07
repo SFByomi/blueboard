@@ -56,13 +56,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto max-w-7xl px-4 pt-5 pb-24 md:pb-10">{children}</main>
         <OnlyLang lang="en">
           <footer className="mx-auto max-w-7xl px-4 pb-10 text-xs leading-relaxed text-muted">
-            Sources: U.S. Census Bureau, Japan Ministry of Finance (e-Stat), Korea Customs Service, SEC EDGAR, DART and other public data.
+            Sources: U.S. Census Bureau, Japan Ministry of Finance (e-Stat), Korea Customs Service, Taiwan Ministry of Finance, SEC EDGAR, DART and other public data.
             Estimates are model outputs, not forecasts of any stock. Not investment advice.
           </footer>
         </OnlyLang>
         <OnlyLang lang="ko">
         <footer className="mx-auto max-w-7xl px-4 pb-28 text-xs leading-relaxed text-muted md:pb-10">
-          출처: U.S. Census Bureau, 일본 재무성 무역통계(e-Stat), 한국 관세청, SEC EDGAR·DART, BLS, FRED, Vast.ai, OpenRouter 등. 투자 권유가 아닙니다.{" "}
+          출처: U.S. Census Bureau, 일본 재무성 무역통계(e-Stat), 한국 관세청, 대만 재정부 무역통계, SEC EDGAR·DART, BLS, FRED, Vast.ai, OpenRouter 등. 투자 권유가 아닙니다.{" "}
           <Link href="/about" className="text-accent">운영·방법론 소개 →</Link> ·{" "}
           <a href="https://t.me/buywhenitgoesup" target="_blank" rel="noreferrer" className="text-accent">텔레그램 채널</a>
         </footer>
