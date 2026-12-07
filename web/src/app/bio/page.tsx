@@ -6,7 +6,8 @@ import { SectionNav } from "@/components/SectionNav";
 import { Card, PageHead, Stat } from "@/components/ui";
 import { companies, financials, flowScores, observations, type Obs } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "바이오 — 실험용 원숭이 공급", description: "신약 독성시험의 병목인 실험용 원숭이(NHP)의 미국 수입 마릿수·마리당 단가·원산지와 찰스리버 매출 비교" };
 
 const IDS = { all: "us_imp_all_nhp", kh: "us_imp_kh_nhp", mu: "us_imp_mu_nhp", vn: "us_imp_vn_nhp" } as const;

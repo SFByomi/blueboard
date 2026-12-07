@@ -12,7 +12,8 @@ import { busyOf, plantData } from "@/lib/plants";
 import { stockSignals, type Signal } from "@/lib/signals";
 
 // 게시 직후 바로 보이도록 요청마다 렌더 (ISR 캐시가 게시 후에도 이전 데이터로 남던 문제). DB가 작아 부담 없음
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 
 const UPCOMING_DAYS = 21;
 const UPCOMING_MAX = 8;

@@ -4,7 +4,8 @@ import { T } from "@/components/Names";
 import { econEvents } from "@/lib/queries";
 import { PageHead } from "@/components/ui";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "주요 일정", description: "미국 물가·고용·GDP·FOMC, 한국 수출입, 추적 종목 실적 발표 일정 (한국 시간)" };
 
 export default async function CalendarPage() {

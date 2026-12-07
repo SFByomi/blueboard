@@ -7,7 +7,13 @@ import { estimatesEn, GRADE_EN, groupOf, scorecard, stockEn } from "@/lib/en";
 import { financials } from "@/lib/queries";
 import { stockSignals } from "@/lib/signals";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
+
+// 빌드 때 미리 만들지 않고 처음 방문 시 만든 뒤 캐시 (ISR)
+export async function generateStaticParams() {
+  return [];
+}
 
 const TIER_EN: Record<string, string> = { 신뢰: "High confidence", 보통: "Medium confidence", 참고: "Low confidence", 추세: "Trend only" };
 const tone = (v: number | null) => (v == null ? "text-muted" : v >= 0 ? "text-up" : "text-down");

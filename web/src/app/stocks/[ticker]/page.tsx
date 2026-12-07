@@ -27,7 +27,13 @@ import { UNIT_PRICE, type UnitSeries } from "@/lib/unitprice";
 import { valuationBrief } from "@/lib/valuation";
 
 // 게시 직후 바로 보이도록 요청마다 렌더 (ISR 캐시가 게시 후에도 이전 데이터로 남던 문제). DB가 작아 부담 없음
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
+
+// 빌드 때 미리 만들지 않고 처음 방문 시 만든 뒤 캐시 (ISR)
+export async function generateStaticParams() {
+  return [];
+}
 
 const NEOCLOUD = new Set(["IREN", "NBIS", "CRWV"]); // GPU 렌탈가가 핵심 업황인 종목
 const NEO_GPUS = ["H100 SXM", "H200", "B200"];

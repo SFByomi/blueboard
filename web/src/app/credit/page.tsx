@@ -3,7 +3,8 @@ import { CreditSection } from "@/components/CreditSection";
 import { companies, creditMetrics, finraMarket, marketCredit, ustCurve } from "@/lib/queries";
 import { PageHead } from "@/components/ui";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "신용", description: "AI·반도체 기업의 빚 감당 체력(장부)과 주가 내재 부도확률, 회사채 시장·미 국채 곡선" };
 
 export default async function CreditPage() {

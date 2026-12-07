@@ -7,7 +7,8 @@ import { Fold, PageHead } from "@/components/ui";
 import { check10y, checkBigtech, checkBreadth, checkCore, checkLiquidity, type CheckItem, type Status } from "@/lib/check";
 import { bigtechCash, dgs10, inflationContrib, macroObs, relStrength } from "@/lib/queries";
 
-export const dynamic = "force-dynamic";
+// 데이터는 하루 한 번(아침 ETL) 바뀌므로 방문마다 다시 그리지 않고 1시간 캐시 (Vercel 무료 사용량 초과 방지)
+export const revalidate = 3600;
 export const metadata: Metadata = { title: "시장 점검", description: "10년물 금리·근원물가·유동성·AI 투자 기업의 현금흐름·중소형주 상대 강세 — 다섯 가지 조건을 공개 데이터와 고정 규칙으로 점검" };
 
 const TONE: Record<Status, { badge: string; dot: string; text: string }> = {
