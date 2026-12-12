@@ -1,0 +1,8 @@
+{
+ "note": "북미 주요 8개 시장 데이터센터 공실률·건설 중 물량의 선임대율 — CBRE 'North America Data Center Trends' 반기 보고서(보통 2~3월, 8~9월 발표). 새 보고서가 나오면 한 줄 추가. vacancy·prelease는 %, uc_mw는 건설 중 용량(MW). 보고서에 없는 값은 null.",
+ "rows": [
+  {"period": "2025-H1", "published": "2025-08", "vacancy": 1.6, "prelease": 74.3, "uc_mw": null, "source": "CBRE North America Data Center Trends H1 2025", "url": "https://www.cbre.com/insights/reports/north-america-data-center-trends-h1-2025"},
+  {"period": "2025-H2", "published": "2026-02", "vacancy": 1.4, "prelease": null, "uc_mw": null, "source": "CBRE North America Data Center Trends H2 2025", "url": "https://www.cbre.com/insights/reports/north-america-data-center-trends-h2-2025"},
+  {"period": "2026-H1", "published": "2026-09", "vacancy": 1.4, "prelease": 80.4, "uc_mw": 7481.1, "source": "CBRE North America Data Center Trends H1 2026", "url": "https://www.cbre.com/press-releases/north-american-data-center-demand-continues-to-outpace-supply-despite-record-construction-activity"}
+ ]
+}

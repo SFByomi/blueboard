@@ -49,6 +49,37 @@ def one(ticker: str) -> list[tuple]:
     return rows
 
 
+def nvda() -> list[tuple]:
+    """엔비디아 분기 매출·순이익·FCF·매출채권 → 회수일(DSO = 매출채권 ÷ 분기 매출 × 91일). 손익·현금흐름은 누적 차이로 분기값"""
+    facts = sec._get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{sec.cik('NVDA')}.json", sec.CACHE / "NVDA.json", True)["facts"]["us-gaap"]
+    ocf, capex = credit._flow(facts, "NetCashProvidedByUsedInOperatingActivities"), _first(facts, CAPEX)
+    rev, ni, ar = credit._flow(facts, "Revenues"), credit._flow(facts, "NetIncomeLoss"), credit._instant(facts, "AccountsReceivableNetCurrent")
+    rows = []
+    for e in sorted(ocf):
+        r, n, c, a = (credit._near(x, e, 10) for x in (rev, ni, capex, ar))
+        if e < START or None in (r, n, c, a) or not r:
+            continue
+        rows.append((e, r, n, ocf[e], c, ocf[e] - c, a, a / r * 91))
+    return rows
+
+
+def collect_nvda(con, log=print) -> int:
+    try:
+        rows = nvda()
+    except Exception as e:  # noqa: BLE001
+        log(f"  ✗ 엔비디아 현금 회수: {e} — 기존 값 유지")
+        return 0
+    if not rows:
+        log("  ✗ 엔비디아 현금 회수: 받은 분기 없음 — 기존 값 유지")
+        return 0
+    con.execute("DELETE FROM nvda_quality")
+    con.executemany("INSERT INTO nvda_quality (q_end, revenue, net_income, ocf, capex, fcf, ar, dso) VALUES (?,?,?,?,?,?,?,?)", rows)
+    con.commit()
+    e, _, n, _, _, fcf, _, dso = rows[-1]
+    log(f"  ✓ 엔비디아 현금 회수 {len(rows)}분기 · {e} FCF ÷ 순이익 {fcf / n * 100:.0f}% · 회수일 {dso:.0f}일")
+    return len(rows)
+
+
 def collect(con, log=print) -> int:
     rows = []
     for t, *_ in COS:

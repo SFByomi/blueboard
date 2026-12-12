@@ -158,8 +158,14 @@ CREATE TABLE IF NOT EXISTS bigtech_cash ( -- 빅테크 분기 이익·현금흐�
   oi REAL, ocf REAL, capex REAL, fcf REAL, raised REAL,             -- 영업이익·영업현금흐름·설비투자·FCF(OCF − 설비투자)·외부 조달(차입+주식 발행 총액)
   PRIMARY KEY (ticker, q_end)
 );
+CREATE TABLE IF NOT EXISTS nvda_quality ( -- 엔비디아 현금 회수 (etl/bigtech.py nvda, SEC XBRL, 달러): 시장 점검 'AI 투자 논리'
+  q_end TEXT PRIMARY KEY, revenue REAL, net_income REAL, ocf REAL, capex REAL, fcf REAL, ar REAL, dso REAL  -- dso = 매출채권 ÷ 분기 매출 × 91일
+);
+CREATE TABLE IF NOT EXISTS dc_market ( -- 북미 주요 시장 데이터센터 공실률·선임대율 (data/dc_market.json 손 관리 — CBRE 반기 보고서)
+  period TEXT PRIMARY KEY, published TEXT, vacancy REAL, prelease REAL, uc_mw REAL, source TEXT, url TEXT
+);
 CREATE TABLE IF NOT EXISTS rel_strength ( -- 상대 강도 (etl/relstrength.py): ETF 수익률 비율, 첫날 = 100 (주가 자체는 저장하지 않음)
-  series TEXT NOT NULL, date TEXT NOT NULL, value REAL,             -- SMALL(IWM÷SPY) · EQUAL(RSP÷SPY) · CYC(XLI·XLB·XLF·XLE 평균÷SPY)
+  series TEXT NOT NULL, date TEXT NOT NULL, value REAL,             -- SMALL(IWM÷SPY) · EQUAL(RSP÷SPY) · CYC(XLI·XLB·XLF·XLE 평균÷SPY) · HY(HYG÷IEI)
   PRIMARY KEY (series, date)
 );
 CREATE TABLE IF NOT EXISTS stock_index ( -- 메모리 가격·주가 탭 (etl/stockidx.py): 주 단위 주가 지수, 첫 주 = 100 (가격 자체는 저장하지 않음)

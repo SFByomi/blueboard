@@ -199,6 +199,15 @@ export const bigtechCash = () =>
   query<{ ticker: string; q_end: string; cal_q: string; oi: number | null; ocf: number; capex: number; fcf: number; raised: number | null }>("SELECT * FROM bigtech_cash ORDER BY q_end").catch(() => []);
 /** 중소형·동일가중·경기민감 ÷ S&P 500 상대 강도 (etl/relstrength.py, 3년 전 = 100) */
 export const relStrength = () => query<MacroObs>("SELECT series, date, value FROM rel_strength ORDER BY date").catch(noTable<MacroObs>);
+/** 엔비디아 분기 현금 회수 (etl/bigtech.py nvda, 달러 · dso 일) */
+export type NvdaQ = { q_end: string; revenue: number; net_income: number; ocf: number; capex: number; fcf: number; ar: number; dso: number };
+export const nvdaQuality = () => query<NvdaQ>("SELECT * FROM nvda_quality ORDER BY q_end").catch(noTable<NvdaQ>);
+/** 북미 주요 시장 데이터센터 공실률·선임대율 (data/dc_market.json — CBRE 반기) */
+export type DcRow = { period: string; published: string | null; vacancy: number | null; prelease: number | null; uc_mw: number | null; source: string | null; url: string | null };
+export const dcMarket = () => query<DcRow>("SELECT * FROM dc_market ORDER BY period").catch(noTable<DcRow>);
+/** GPU 한 기종의 일별 렌탈가 (Vast.ai 온디맨드 매물: median·p25, 달러/GPU·시간) */
+export type GpuDay = { date: string; stat: string; value: number };
+export const gpuDaily = (item: string) => query<GpuDay>("SELECT date, stat, value FROM price_snapshots WHERE kind='gpu' AND item=? ORDER BY date", [item]).catch(noTable<GpuDay>);
 /** 메모리 가격·주가 탭: 주 단위 주가 지수 (etl/stockidx.py, 첫 주 = 100 — 가격 아님) */
 export const stockIndex = () => query<{ ticker: string; date: string; value: number }>("SELECT ticker, date, value FROM stock_index ORDER BY date").catch(() => []);
 /** 미국 집값·주거비 (etl/housing.py): FHFA 지수·CPI OER·주거 지수 원값, 30년 주담대 % */
