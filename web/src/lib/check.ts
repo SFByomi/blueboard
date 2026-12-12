@@ -1,12 +1,12 @@
-import type { InflationRow, MacroObs } from "@/lib/queries";
+import type { DcRow, GpuDay, InflationRow, MacroObs, NvdaQ, Obs } from "@/lib/queries";
 
 /** 시장 점검 탭 — 다섯 가지 조건을 공개 데이터와 고정 규칙으로 판정. 규칙은 이 파일의 상수가 전부(화면 ⓘ에 그대로 적음) */
 export type Status = "good" | "neutral" | "bad";
 export type Line = { name: string; color: string; data: [string, number | null][]; kind?: "line" | "bar"; axis?: 0 | 1; dashed?: boolean };
 export type CheckItem = {
   id: string; title: string; question: string; status: Status; label: string; headline: string; asof: string;
-  facts: [string, string][]; rule: string; note?: string; href: string; hrefLabel: string;
-  chart: { x: "time" | "category"; lines: Line[]; unit: string; unit2?: string };
+  facts: [string, string][]; rule: string; note?: string; href: string; hrefLabel: string; ext?: boolean;  // ext = 바깥 사이트 링크
+  chart: { x: "time" | "category"; lines: Line[]; unit: string; unit2?: string; marks?: { y: number; label: string; axis?: 0 | 1; color?: string }[] };  // marks = 유지 조건 기준선
 };
 export type BigtechRow = { ticker: string; q_end: string; cal_q: string; oi: number | null; ocf: number; capex: number; fcf: number; raised: number | null };
 
@@ -158,5 +158,146 @@ export function checkBreadth(rel: MacroObs[]): CheckItem | null {
     rule: "상대 강세 = 중소형주·경기민감주 모두 S&P 500 대비 13주 수익률이 플러스이고 50일 평균 위 · 상대 약세 = 둘 다 13주 마이너스이고 50일 평균 아래 · 그 밖은 엇갈림. 숫자는 S&P 500(SPY) 대비 초과 수익률: 중소형주 = 러셀 2000(IWM), 경기민감 = 산업재·소재·금융·에너지 업종 ETF 평균, 동일가중 = S&P 500 동일가중(RSP) — 동일가중이 약하면 상승이 소수 대형주에 쏠렸다는 뜻. 차트는 1년 전 = 100인 S&P 500 대비 비율(오르면 S&P 500보다 강함). 배당 반영 종가로 계산한 비율만 표시.",
     href: "/macro", hrefLabel: "매크로",
     chart: { x: "time", unit: "", lines: [{ name: "중소형주", color: C.b, data: rebase(S.SMALL) }, { name: "경기민감", color: C.a, data: rebase(S.CYC) }, { name: "동일가중", color: C.d, data: rebase(S.EQUAL), dashed: true }] },
+  };
+}
+
+// ═══ AI 투자 논리 점검 — '가격이 아니라 수요 지표로' 보는 여섯 가지. 유지 조건(상수)은 여기가 전부
+export const AI = { vac: 2, pre: 75, h100: 2.5, h100drop: -10, fcfNi: 60, dso: 55, hyWatch: -2, hyBreak: -4, krBreak: -5 };
+export const keepLabel = (s: Status) => (s === "good" ? "유지" : s === "bad" ? "이탈" : "경계");
+const two = (a: boolean, b: boolean): Status => (a && b ? "good" : !a && !b ? "bad" : "neutral");
+const H = { o: "#f59e0b", g: "#22c55e", b: "#38bdf8", r: "#f87171" };  // 주황·초록·파랑·빨강 — 한 차트엔 계열이 다른 색만
+const pctS = (v: number | null, d = 0) => (v == null ? "-" : sgn(v, d, "%"));
+
+// ── A. 데이터센터 공실률·선임대율 (CBRE 반기)
+export function checkDc(rows: DcRow[]): CheckItem | null {
+  const v = rows.filter((r) => r.vacancy != null), p = rows.filter((r) => r.prelease != null);
+  if (!v.length) return null;
+  const last = v.at(-1)!, pre = p.at(-1) ?? null, prevV = v.at(-3) ?? v.at(-2) ?? null, prevP = p.at(-2) ?? null;
+  const status = two(last.vacancy! <= AI.vac, pre == null || pre.prelease! >= AI.pre);
+  const half = (x: string) => `${x.slice(2, 4)}.${x.endsWith("H1") ? "상" : "하"}`;
+  return {
+    id: "ai-dc", title: "데이터센터 공실률 · 선임대율", question: "지은 만큼 다 차고 있나", status, label: keepLabel(status),
+    headline: `공실 ${last.vacancy!.toFixed(1)}%${pre ? ` · 선임대 ${pre.prelease!.toFixed(1)}%` : ""}`,
+    asof: `${last.period.slice(0, 4)}년 ${last.period.endsWith("H1") ? "상" : "하"}반기 · CBRE${last.published ? ` ${last.published} 발표` : ""}`,
+    facts: [...(prevV && prevV !== last ? [[`공실률 ${half(prevV.period)}`, `${prevV.vacancy!.toFixed(1)}%`] as [string, string]] : []),
+      ...(prevP ? [[`선임대율 ${half(prevP.period)}`, `${prevP.prelease!.toFixed(1)}%`] as [string, string]] : []),
+      ...(last.uc_mw ? [["건설 중", `${Math.round(last.uc_mw).toLocaleString("en-US")}MW`] as [string, string]] : [])],
+    rule: `유지 = 공실률 ${AI.vac}% 이하이고 건설 중 물량의 선임대율 ${AI.pre}% 이상 · 이탈 = 둘 다 벗어남 · 하나만 벗어나면 경계. 북미 주요 8개 시장, CBRE 'North America Data Center Trends'(반기 — 보통 2~3월·8~9월 발표)라 매일 바뀌지 않고, 조사 시점이 발표보다 몇 달 앞섭니다. 공실률 = 완공된 임대용 데이터센터 중 비어 있는 비율, 선임대율 = 짓고 있는 용량 중 이미 임차인이 정해진 비율.`,
+    note: "반기에 한 번 나오는 숫자입니다 — 그 사이의 변화는 아래 GPU 임대료가 먼저 보여줍니다.",
+    href: last.url ?? "https://www.cbre.com/insights/reports", hrefLabel: "CBRE 보고서", ext: true,
+    chart: { x: "category", unit: "%", unit2: "%", marks: [{ y: AI.vac, label: `공실 ${AI.vac}%`, color: H.o }, { y: AI.pre, label: `선임대 ${AI.pre}%`, axis: 1, color: H.b }],
+      lines: [{ name: "공실률", color: H.o, data: rows.map((r) => [half(r.period), r.vacancy]) }, { name: "선임대율(오른쪽)", color: H.b, kind: "bar", axis: 1, data: rows.map((r) => [half(r.period), r.prelease]) }] },
+  };
+}
+
+// ── B. H100 임대료 (Vast.ai 온디맨드 매물 중앙값)
+export function checkH100(rows: GpuDay[]): CheckItem | null {
+  const med: Pt[] = rows.filter((r) => r.stat === "median").map((r) => [r.date, r.value]), p25: Pt[] = rows.filter((r) => r.stat === "p25").map((r) => [r.date, r.value]);
+  if (!med.length) return null;
+  const mean = (s: Pt[]) => (s.length ? s.reduce((a, [, x]) => a + x, 0) / s.length : null);
+  const lastT = Date.parse(med.at(-1)![0]), win = (from: number, to: number) => med.filter(([d]) => { const t = Date.parse(d); return t > lastT - from * 864e5 && t <= lastT - to * 864e5; });
+  const w30 = win(30, 0), a30 = mean(w30)!, old = mean(win(121, 91)), chg = old ? (a30 / old - 1) * 100 : null;
+  const thin = w30.length < 10;  // 매물이 20개 안팎이라 하루 값은 크게 튐 — 30일 중 10일 이상 쌓여야 판정
+  const status: Status = thin ? "neutral" : a30 < AI.h100 ? "bad" : chg != null && chg <= AI.h100drop ? "neutral" : "good";
+  return {
+    id: "ai-h100", title: "H100 임대료", question: "GPU 빌리는 값이 버티나", status, label: thin ? "관측 부족" : status === "neutral" ? "하락 중" : keepLabel(status),
+    headline: `$${med.at(-1)![1].toFixed(2)}/시간`, asof: med.at(-1)![0],
+    facts: [["30일 평균", `$${a30.toFixed(2)}`], ["13주 전 대비", pctS(chg)], ...(p25.length ? [["싼 쪽 25%", `$${p25.at(-1)![1].toFixed(2)}`] as [string, string]] : []), ["관측", `${med.length}일`]],
+    rule: `유지 = 30일 평균이 $${AI.h100} 이상이고 13주 전보다 ${-AI.h100drop}% 넘게 내리지 않음 · 하락 중 = $${AI.h100} 이상이지만 13주 전보다 ${-AI.h100drop}% 넘게 내림 · 이탈 = 30일 평균이 $${AI.h100} 아래. Vast.ai에 올라온 H100(SXM) 온디맨드 매물의 GPU 1개·1시간 가격 중앙값(매일 한 번). 1년 약정 가격은 보통 이보다 낮아, 약정가 $${AI.h100} 기준보다 느슨한 잣대입니다. 매물이 20개 안팎이라 하루 값은 크게 튀므로 30일 평균으로 판정하고, 30일 중 관측이 10일 미만이면 판정하지 않습니다.`,
+    href: "/prices", hrefLabel: "업황 · GPU 렌탈가",
+    chart: { x: "time", unit: "$", marks: [{ y: AI.h100, label: `$${AI.h100}`, color: H.r }],
+      lines: [{ name: "중앙값", color: H.b, data: since(med, 370) }, { name: "싼 쪽 25%", color: H.g, data: since(p25, 370), dashed: true }] },
+  };
+}
+
+// ── C. 엔비디아 현금 회수 (FCF ÷ 순이익 · 매출채권 회수일)
+export function checkNvda(rows: NvdaQ[]): CheckItem | null {
+  if (rows.length < 5) return null;
+  const last = rows.at(-1)!, yr = rows.at(-5)!, t4 = rows.slice(-4);
+  const ratio = (r: NvdaQ) => (r.fcf / r.net_income) * 100, r0 = ratio(last);
+  const ttm = (t4.reduce((a, r) => a + r.fcf, 0) / t4.reduce((a, r) => a + r.net_income, 0)) * 100;
+  const fOk = r0 >= AI.fcfNi, dOk = last.dso <= AI.dso, status = two(fOk, dOk);
+  const q = (e: string) => `${e.slice(2, 4)}.${+e.slice(5, 7)}월`;
+  const show = rows.slice(-12);
+  return {
+    id: "ai-nvda", title: "엔비디아 현금 회수", question: "판 만큼 현금이 들어오나", status,
+    label: status === "neutral" ? (dOk ? "현금 전환 약화" : "회수 지연") : keepLabel(status),
+    headline: `회수일 ${last.dso.toFixed(0)}일 · FCF ${r0.toFixed(0)}%`, asof: `${last.q_end} 마감 분기`,
+    facts: [["FCF ÷ 순이익", `${r0.toFixed(0)}%`], ["FCF", usdB(last.fcf / 1e9)], ["순이익", usdB(last.net_income / 1e9)], ["매출채권", usdB(last.ar / 1e9)], ["최근 4분기 FCF ÷ 순이익", `${ttm.toFixed(0)}%`], ["1년 전 회수일", `${yr.dso.toFixed(0)}일`]],
+    rule: `유지 = 분기 FCF가 순이익의 ${AI.fcfNi}% 이상이고 매출채권 회수일(DSO)이 ${AI.dso}일 이하 · 이탈 = 둘 다 벗어남 · 하나만 벗어나면 경계. FCF = 영업현금흐름 − 설비투자, 회수일 = 분기 말 매출채권 ÷ 분기 매출 × 91일(SEC 분기 공시). 회수일이 길어지면 팔았지만 돈을 아직 못 받은 매출이 늘고 있다는 뜻 — 고객의 결제 여력이나 결제 조건 완화를 의심해 볼 신호입니다.`,
+    href: "/stocks/NVDA", hrefLabel: "엔비디아 종목 화면",
+    chart: { x: "category", unit: "%", unit2: "일", marks: [{ y: AI.fcfNi, label: `${AI.fcfNi}%`, color: H.b }, { y: AI.dso, label: `${AI.dso}일`, axis: 1, color: H.o }],
+      lines: [{ name: "FCF ÷ 순이익", color: H.b, kind: "bar", data: show.map((r) => [q(r.q_end), +ratio(r).toFixed(0)]) }, { name: "회수일(오른쪽)", color: H.o, axis: 1, data: show.map((r) => [q(r.q_end), +r.dso.toFixed(1)]) }] },
+  };
+}
+
+// ── D. 하이퍼스케일러 설비투자 (실제 집행액)
+export function checkCapex(rows: BigtechRow[]): CheckItem | null {
+  const qs = [...new Set(rows.map((r) => r.cal_q))].sort();
+  const full = qs.filter((x) => BIGTECH.every((t) => rows.some((r) => r.cal_q === x && r.ticker === t)));
+  if (full.length < 6) return null;
+  const cap = (x: string) => rows.filter((r) => r.cal_q === x && BIGTECH.includes(r.ticker)).reduce((a, r) => a + r.capex, 0) / 1e9;
+  const s = full.map((x): [string, number] => [x, cap(x)]), n = s.length;
+  const qoq = (i: number) => (s[i][1] / s[i - 1][1] - 1) * 100, yoy = (i: number) => (i >= 4 ? (s[i][1] / s[i - 4][1] - 1) * 100 : null);
+  const q0 = qoq(n - 1), q1 = qoq(n - 2), y0 = yoy(n - 1);
+  const status: Status = q0 > 0 && (y0 ?? 1) > 0 ? "good" : (q0 < 0 && q1 < 0) || (y0 ?? 1) < 0 ? "bad" : "neutral";
+  const qLab = (x: string) => `${x.slice(2, 4)}.${x.slice(5)}Q`, show = s.slice(-12), off = n - show.length;
+  const top = BIGTECH.map((t) => { const r = rows.find((x) => x.cal_q === full.at(-1) && x.ticker === t)!; return [BIG_KO[t], usdB(r.capex / 1e9)] as [string, string]; });
+  return {
+    id: "ai-capex", title: "하이퍼스케일러 설비투자", question: "AI 투자를 계속 늘리나", status, label: status === "neutral" ? "주춤" : status === "bad" ? "감소" : "증가",
+    headline: `${usdB(s[n - 1][1])} · 전분기 ${pctS(q0)}`, asof: `${full.at(-1)!.slice(0, 4)}년 ${full.at(-1)!.slice(5)}분기 · 5곳 합산`,
+    facts: [["전년비", pctS(y0)], ["직전 분기의 전분기비", pctS(q1)], ...top],
+    rule: "증가 = 합산 설비투자가 전분기보다 늘고 1년 전보다도 많음 · 감소 = 두 분기 연속 전분기보다 줄었거나 1년 전보다 적음 · 그 밖은 주춤. 마이크로소프트·알파벳·아마존·메타·오라클의 분기 설비투자(유형자산 취득, SEC 공시) 합계 — 금융리스로 빌린 데이터센터는 빠져 있습니다. 내년 계획(가이던스)이 아니라 실제 집행액이라, 계획을 줄이면 한두 분기 뒤에야 여기에 나타납니다.",
+    note: "내년 설비투자 계획은 각 사 실적 발표에서 확인해야 합니다 — 이 숫자는 이미 쓴 돈입니다.",
+    href: "#bigtech", hrefLabel: "AI 투자 기업의 이익·현금흐름",
+    chart: { x: "category", unit: "$B", unit2: "%", lines: [{ name: "설비투자", color: H.b, kind: "bar", data: show.map(([x, v]) => [qLab(x), +v.toFixed(1)]) },
+      { name: "전년비(오른쪽)", color: H.o, axis: 1, data: show.map(([x], i) => { const y = yoy(off + i); return [qLab(x), y == null ? null : +y.toFixed(0)]; }) }] },
+  };
+}
+
+// ── E. 하이일드 회사채 (스프레드 대용: HYG ÷ IEI)
+export function checkHy(rel: MacroObs[]): CheckItem | null {
+  const s = by(rel, "HY");
+  if (s.length < 100) return null;
+  const last = s.at(-1)![1], w4 = ago(s, 28), w13 = ago(s, 91), year = since(s, 370);
+  const d4 = w4 == null ? null : (last / w4 - 1) * 100, d13 = w13 == null ? null : (last / w13 - 1) * 100;
+  const hi = Math.max(...year.map(([, v]) => v));
+  const status: Status = d13 == null ? "neutral" : d13 <= AI.hyBreak ? "bad" : d13 <= AI.hyWatch ? "neutral" : "good";
+  const b = year[0]?.[1] ?? 1;
+  return {
+    id: "ai-hy", title: "하이일드 회사채", question: "신용 시장이 불안해지나", status, label: status === "good" ? "안정" : status === "bad" ? "스프레드 급등" : "스프레드 확대",
+    headline: `13주 ${pctS(d13, 1)}`, asof: s.at(-1)![0],
+    facts: [["4주", pctS(d4, 1)], ["1년 고점 대비", pctS((last / hi - 1) * 100, 1)]],
+    rule: `안정 = 국채 대비 하이일드 채권 수익률(13주)이 ${AI.hyWatch}%보다 나음 · 스프레드 확대 = ${AI.hyWatch}% 이하 · 스프레드 급등 = ${AI.hyBreak}% 이하. 하이일드 스프레드 지수(ICE BofA)는 재게시가 제한돼, 하이일드 회사채 ETF(HYG) ÷ 미 국채 3~7년 ETF(IEI)의 배당 반영 수익률 비율로 대신 봅니다 — 스프레드가 벌어지면 이 비율이 내려갑니다. 최근 3년 중 가장 나빴던 때는 2025년 4월 초(13주 −6%)였습니다. 실제 스프레드 수치는 아래 링크(FRED)에서 확인하세요.`,
+    note: "AI 데이터센터 투자의 상당 부분이 회사채·사모 대출로 조달됩니다 — 신용 시장이 막히면 투자 속도가 먼저 느려집니다.",
+    href: "https://fred.stlouisfed.org/series/BAMLH0A0HYM2", hrefLabel: "실제 하이일드 스프레드 (FRED)", ext: true,
+    chart: { x: "time", unit: "", marks: [], lines: [{ name: "하이일드 ÷ 국채 (1년 전 = 100)", color: H.g, data: year.map(([d, v]) => [d, +((v / b) * 100).toFixed(2)]) }] },
+  };
+}
+
+// ── F. 한국 메모리 반도체 수출 물량 (중량)
+export const KR_MEM = ["kr_exp_dram", "kr_exp_flash", "kr_exp_hbm"];
+export function checkKrSemi(obs: Obs[]): CheckItem | null {
+  const months = [...new Set(obs.filter((o) => o.series_id === "kr_exp_dram").map((o) => o.month))].sort();
+  if (months.length < 16) return null;
+  const tot = (m: string, k: "qty" | "value_usd", ids = KR_MEM) => obs.filter((o) => o.month === m && ids.includes(o.series_id)).reduce((a, o) => a + (o[k] ?? 0), 0);
+  const yoy3 = (i: number, k: "qty" | "value_usd", ids = KR_MEM) => {
+    if (i < 14) return null;
+    const cur = [0, 1, 2].reduce((a, j) => a + tot(months[i - j], k, ids), 0), old = [12, 13, 14].reduce((a, j) => a + tot(months[i - j], k, ids), 0);
+    return old > 0 ? (cur / old - 1) * 100 : null;
+  };
+  const n = months.length - 1, q3 = yoy3(n, "qty"), v3 = yoy3(n, "value_usd");
+  if (q3 == null) return null;
+  const m1 = tot(months[n - 12], "qty") > 0 ? (tot(months[n], "qty") / tot(months[n - 12], "qty") - 1) * 100 : null;
+  const status: Status = q3 > 0 ? "good" : q3 <= AI.krBreak ? "bad" : "neutral";
+  const show = months.slice(-36), off = months.length - show.length, lab = (m: string) => `${m.slice(2, 4)}.${+m.slice(5)}`;
+  return {
+    id: "ai-krsemi", title: "한국 메모리 수출 물량", question: "실제로 나가는 양이 늘고 있나", status, label: status === "good" ? "증가" : status === "bad" ? "감소" : "제자리",
+    headline: `3개월 물량 ${pctS(q3)}`, asof: `${months[n].slice(0, 4)}년 ${+months[n].slice(5)}월분`,
+    facts: [["최근 월", pctS(m1)], ["금액(3개월)", pctS(v3)], ["DRAM", pctS(yoy3(n, "qty", ["kr_exp_dram"]))], ["플래시", pctS(yoy3(n, "qty", ["kr_exp_flash"]))], ["HBM 등", pctS(yoy3(n, "qty", ["kr_exp_hbm"]))]],
+    rule: `증가 = 최근 3개월 수출 중량이 1년 전 같은 3개월보다 많음 · 감소 = ${-AI.krBreak}% 넘게 적음 · 그 사이는 제자리. 한국 관세청 품목별 수출의 DRAM·플래시메모리·복합구조칩(HBM 포함) 중량(kg) 합계 — 금액은 가격이 올라도 늘지만 중량은 실제로 나간 양에 가깝습니다. 칩이 고용량·고적층으로 바뀌면 같은 무게에 더 많은 용량이 담기므로 '비트' 증가율보다는 낮게 나옵니다. 매달 15일쯤 전달 치가 나옵니다.`,
+    href: "/memory", hrefLabel: "메모리 가격·주가",
+    chart: { x: "category", unit: "%", marks: [{ y: 0, label: "0%", color: "#8a90ad" }],
+      lines: [{ name: "물량(중량) 3개월 전년비", color: H.b, data: show.map((m, i) => { const y = yoy3(off + i, "qty"); return [lab(m), y == null ? null : +y.toFixed(1)]; }) }] },
   };
 }

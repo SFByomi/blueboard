@@ -45,6 +45,18 @@ def load_ai_labs(con) -> int:
     return len(d["arr"]) + len(d["deals"])
 
 
+def load_dc_market(con) -> int:
+    """data/dc_market.json → dc_market (북미 주요 시장 데이터센터 공실률·선임대율, CBRE 반기 보고서 — 손으로 관리)"""
+    path = Path(__file__).resolve().parents[1] / "data" / "dc_market.json"
+    if not path.exists():
+        return 0
+    rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
+    con.execute("DELETE FROM dc_market")
+    con.executemany("INSERT INTO dc_market VALUES (?,?,?,?,?,?,?)",
+                    [(r["period"], r.get("published"), r.get("vacancy"), r.get("prelease"), r.get("uc_mw"), r.get("source"), r.get("url")) for r in rows])
+    return len(rows)
+
+
 def apply_seed(con):
     con.executemany("INSERT OR IGNORE INTO companies (ticker, name, name_ko, market, sector, thesis, sec_ticker, fy_note, sort) "
                     "VALUES (?,?,?,?,?,?,?,?,?)", seed.COMPANIES)
@@ -150,7 +162,7 @@ def main():
         log("1) 큐레이션: data/curation.json 적용")
     else:
         log("1) 시드 → data/curation.json 생성"); apply_seed(con); curation.export(con)
-    log(f"  ✓ 공장 지도 {load_plants(con)}곳 (data/plants.json) · AI 랩 ARR·계약 {load_ai_labs(con)}행 (data/ai_labs.json)"); con.commit()
+    log(f"  ✓ 공장 지도 {load_plants(con)}곳 (data/plants.json) · AI 랩 ARR·계약 {load_ai_labs(con)}행 (data/ai_labs.json) · 데이터센터 공실률 {load_dc_market(con)}행 (data/dc_market.json)"); con.commit()
     step("2) 시계열"); fetch_series(con)
     step("3) 회사 매출 가이던스·실적 보도자료")
     guidance.collect([t for (t,) in con.execute("SELECT sec_ticker FROM companies WHERE sec_ticker IS NOT NULL ORDER BY sec_ticker")], log)
@@ -176,7 +188,7 @@ def main():
     step("6-3) 거시 유동성 (연준·TGA·M2)"); macro.collect(con, log)
     step("6-3b) 집값·주거비 (FHFA·OER·주담대)"); housing.collect(con, log)
     step("6-4) 신용: 기업 재무 지표·회사채 시장·국채 곡선"); credit.collect(con, log); finra.collect(con, log); market_credit.collect(con, log)
-    step("6-4b) 시장 점검: 빅테크 이익·현금흐름 · 중소형·경기민감 상대 강도"); bigtech.collect(con, log); relstrength.collect(con, log); stockidx.collect(con, log)
+    step("6-4b) 시장 점검: 빅테크 이익·현금흐름 · 중소형·경기민감 상대 강도"); bigtech.collect(con, log); bigtech.collect_nvda(con, log); relstrength.collect(con, log); stockidx.collect(con, log)
     step("6-5) 피어 비교·밸류에이션 (대만 CCL·두산 NAV)"); peers.collect(con, log)
     step("6-6) 밸류에이션 밴드·시나리오 (추정 실적 × 과거 3년 배수)"); multiples.collect(con, log)
     step("6-7) 상대국별 추이 (매핑 품목의 나라별 월 금액)"); partners.collect(con, log)
